@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kategoriya — ONLINE DOKON</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --ink: #090d16;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: rgba(37, 99, 235, 0.1);
+      --danger: #dc2626;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --shadow-sm: 0 2px 10px rgba(9, 13, 22, 0.04);
+      --shadow-md: 0 12px 30px rgba(9, 13, 22, 0.08);
+      --shadow-lg: 0 24px 50px rgba(9, 13, 22, 0.16);
+    }
+
+    body.dark {
+      --bg: #090d16;
+      --bg-soft: #0f172a;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --ink: #f8fafc;
+      --ink-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --border: #1f2937;
+      --blue: #3b82f6;
+      --blue-dark: #2563eb;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 24px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      transition: background 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+
+    .topbar {
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 12px;
+      padding: 7px 0;
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    body.dark .header { background: rgba(17, 24, 39, 0.92); }
+
+    .header-main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--ink) 0%, var(--blue) 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-accent { color: var(--blue); }
+
+    .search-box {
+      flex: 1;
+      max-width: 480px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 14px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 16px 10px 42px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px var(--blue-soft);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.2s ease;
+    }
+
+    .action-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .action-btn.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .action-btn.primary:hover { background: var(--blue-dark); color: #ffffff; }
+
+    .badge-num {
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .action-btn.primary .badge-num {
+      background: #ffffff;
+      color: var(--blue);
+    }
+
+    .nav-strip {
+      border-top: 1px solid var(--border);
+      background: var(--bg-soft);
+    }
+
+    .nav-strip-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .nav-link {
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--blue);
+      border-bottom-color: var(--blue);
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+    }
+
+    .cat-hero {
+      background: linear-gradient(120deg, var(--bg-soft) 0%, var(--surface) 100%);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 30px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cat-hero-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .cat-hero-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .filter-bar {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-left, .filter-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    .select-control, .price-input {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .price-input { width: 115px; }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--blue);
+    }
+
+    .card-img-wrap {
+      position: relative;
+      height: 205px;
+      background: var(--surface-alt);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .card:hover .card-img-wrap img { transform: scale(1.06); }
+
+    .badge-discount {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .rating { color: #f59e0b; font-weight: 700; }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 14px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-bottom {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .price-now { font-size: 16px; font-weight: 900; }
+    .price-old { font-size: 12px; color: var(--muted); text-decoration: line-through; }
+
+    .btn-add {
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: none;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-add:hover { background: var(--blue-dark); }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.6);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 200;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      padding: 24px;
+    }
+
+    .cart-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .cart-thumb {
+      width: 60px;
+      height: 60px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface-alt);
+    }
+
+    .qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px 8px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .field-group { margin-bottom: 14px; }
+    .field-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .field-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: var(--ink);
+      color: #ffffff;
+      border-left: 4px solid var(--blue);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+    }
+
+    @media (max-width: 640px) {
+      .header-main { flex-wrap: wrap; padding: 12px 16px; }
+      .search-box { order: 3; max-width: 100%; flex-basis: 100%; }
+      .container { padding: 20px 16px 64px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-inner">
+      <span>O'zbekiston bo'ylab tezkor yetkazib berish • Rasmiy kafolat</span>
+      <span>Aloqa: +998 (90) 123-45-67</span>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="header-main">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </span>
+        <span>ONLINE <span class="logo-accent">DOKON</span></span>
+      </a>
+
+      <div class="search-box">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="Shu kategoriya ichidan qidirish..." />
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="action-btn" onclick="toggleDarkMode()" title="Dark / Light rejim">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+
+        <button type="button" class="action-btn primary" onclick="openCartModal()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <span>Savatcha</span>
+          <span class="badge-num" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-strip">
+      <div class="nav-strip-inner" id="topNav"></div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="cat-hero">
+      <div class="cat-hero-left">
+        <div class="cat-hero-icon" id="catIcon">📦</div>
+        <div>
+          <div style="font-size:12px;font-weight:800;color:var(--blue);text-transform:uppercase;">Kategoriya sahifasi</div>
+          <h1 style="font-size:26px;font-weight:900;margin-top:2px;" id="catTitle">Barcha mahsulotlar</h1>
+          <p style="font-size:13px;color:var(--muted);margin-top:3px;" id="catSub"></p>
+        </div>
+      </div>
+
+      <a href="index.html" class="action-btn">← Bosh sahifaga qaytish</a>
+    </section>
+
+    <div class="filter-bar">
+      <div class="filter-left">
+        <button type="button" class="chip-btn active" id="chipAll" onclick="setOnlyDiscount(false)">Barchasi</button>
+        <button type="button" class="chip-btn" id="chipDisc" onclick="setOnlyDiscount(true)">Faqat chegirmalar</button>
+        <span style="font-size:13px;color:var(--muted);" id="countLabel">0 ta mahsulot</span>
+      </div>
+
+      <div class="filter-right">
+        <input type="number" id="minPrice" class="price-input" placeholder="Min narx" min="0" />
+        <input type="number" id="maxPrice" class="price-input" placeholder="Max narx" min="0" />
+        <select id="sortSelect" class="select-control">
+          <option value="default">Saralash: Standart</option>
+          <option value="price-asc">Narx: Arzondan qimmatga</option>
+          <option value="price-desc">Narx: Qimmatdan arzonga</option>
+          <option value="rating-desc">Reyting bo'yicha</option>
+        </select>
+        <button type="button" class="chip-btn" onclick="resetLocalFilters()">Tozalash</button>
+      </div>
+    </div>
+
+    <div class="products-grid" id="categoryProductsGrid"></div>
+  </main>
+
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    const CAT_META = {
+      "all": { icon: "🛍️", sub: "Do'kondagi barcha mahsulotlar" },
+      "Elektronika": { icon: "⚡", sub: "Audio va zamonaviy elektron qurilmalar" },
+      "Telefonlar": { icon: "📱", sub: "Smartfonlar va aloqa qurilmalari" },
+      "Kompyuterlar": { icon: "💻", sub: "Noutbuklar va kompyuter texnikasi" },
+      "Kiyim-kechak": { icon: "👔", sub: "Kundalik va zamonaviy kiyimlar" },
+      "Uy-ro'zg'or buyumlari": { icon: "🏠", sub: "Uy va oshxona uchun foydali buyumlar" },
+      "Aksessuarlar": { icon: "⌚", sub: "Soatlar va qo'shimcha aksessuarlar" },
+      "Boshqa mahsulotlar": { icon: "📦", sub: "Turli xil foydali mahsulotlar" }
+    };
+
+    const DEFAULT_PRODUCTS = [
+      { id: 2, name: "Keramika choynak", cat: "Uy-ro'zg'or buyumlari", price: 129000, old_price: 160000, stock: 14, rating: 4.8, description: "Issiqlikni uzoq saqlovchi sifatli keramika choynak.", image: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=700&q=80" },
+      { id: 3, name: "Termos", cat: "Uy-ro'zg'or buyumlari", price: 219000, old_price: null, stock: 9, rating: 4.7, description: "Zanglamaydigan po'latdan ishlangan termos.", image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=700&q=80" },
+      { id: 4, name: "Quloqchin", cat: "Elektronika", price: 149000, old_price: 185000, stock: 20, rating: 4.9, description: "Toza ovozli simsiz quloqchin.", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80" },
+      { id: 5, name: "Smart soat", cat: "Aksessuarlar", price: 489000, old_price: 560000, stock: 7, rating: 4.9, description: "Zamonaviy aqlli soat.", image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80" },
+      { id: 6, name: "Pro Smartfon X12", cat: "Telefonlar", price: 3450000, old_price: 3800000, stock: 6, rating: 4.8, description: "Yorqin ekranli zamonaviy smartfon.", image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=80" },
+      { id: 7, name: "Ultrabook 15 Pro", cat: "Kompyuterlar", price: 6890000, old_price: null, stock: 5, rating: 4.9, description: "Ish va o'qish uchun yengil noutbuk.", image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=700&q=80" },
+      { id: 8, name: "Klassik Kurtka", cat: "Kiyim-kechak", price: 320000, old_price: 390000, stock: 12, rating: 4.6, description: "Qulay va mustahkam kurtka.", image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80" },
+      { id: 9, name: "Minimal Ryukzak", cat: "Boshqa mahsulotlar", price: 195000, old_price: null, stock: 15, rating: 4.7, description: "Kundalik foydalanish uchun ryukzak.", image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80" }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const activeCat = params.get("cat") || "all";
+
+    let products = [...DEFAULT_PRODUCTS];
+    let cart = JSON.parse(localStorage.getItem("online_dokon_cart_v3") || "[]");
+    let orderDraft = { fullname: "", phone: "", address: "" };
+    let filterState = { search: "", minPrice: null, maxPrice: null, sort: "default", onlyDiscount: false };
+
+    const formatUZS = (v) => Number(v || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+
+    function renderNav() {
+      const nav = document.getElementById("topNav");
+      nav.innerHTML = Object.keys(CAT_META).map((key) => {
+        const label = key === "all" ? "Barchasi" : key;
+        const href = key === "all" ? "category.html?cat=all" : `category.html?cat=${encodeURIComponent(key)}`;
+        return `<a href="${href}" class="nav-link ${activeCat === key ? "active" : ""}">${label}</a>`;
+      }).join("");
+    }
+
+    function renderHeaderInfo() {
+      const meta = CAT_META[activeCat] || { icon: "📦", sub: "Tanlangan kategoriya mahsulotlari" };
+      document.title = `${activeCat === "all" ? "Barcha mahsulotlar" : activeCat} — ONLINE DOKON`;
+      document.getElementById("catIcon").textContent = meta.icon;
+      document.getElementById("catTitle").textContent = activeCat === "all" ? "Barcha mahsulotlar" : activeCat;
+      document.getElementById("catSub").textContent = meta.sub;
+      document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
+    }
+
+    async function loadProducts() {
+      try {
+        const res = await fetch("/api/products");
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            products = data.map((p) => {
+              const match = DEFAULT_PRODUCTS.find((d) => d.id === p.id || d.name === p.name);
+              return {
+                id: p.id,
+                name: p.name,
+                cat: p.cat || (match ? match.cat : "Boshqa mahsulotlar"),
+                price: Number(p.price || 0),
+                old_price: p.old_price ? Number(p.old_price) : (match ? match.old_price : null),
+                stock: p.stock !== undefined ? Number(p.stock) : 10,
+                rating: p.rating ? Number(p.rating) : 4.8,
+                description: p.description || (match ? match.description : "Sifatli mahsulot."),
+                image: p.image || (match ? match.image : "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=700&q=80")
+              };
+            });
+          }
+        }
+      } catch (_) {}
+      renderProducts();
+    }
+
+    function renderProducts() {
+      let list = products.filter((p) => {
+        const matchCat = activeCat === "all" || p.cat === activeCat;
+        const q = filterState.search.trim().toLowerCase();
+        const matchSearch = !q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q);
+        const matchMin = filterState.minPrice === null || p.price >= filterState.minPrice;
+        const matchMax = filterState.maxPrice === null || p.price <= filterState.maxPrice;
+        const matchDisc = !filterState.onlyDiscount || (p.old_price && p.old_price > p.price);
+        return matchCat && matchSearch && matchMin && matchMax && matchDisc;
+      });
+
+      if (filterState.sort === "price-asc") list.sort((a, b) => a.price - b.price);
+      if (filterState.sort === "price-desc") list.sort((a, b) => b.price - a.price);
+      if (filterState.sort === "rating-desc") list.sort((a, b) => b.rating - a.rating);
+
+      document.getElementById("countLabel").textContent = `${list.length} ta mahsulot`;
+      const grid = document.getElementById("categoryProductsGrid");
+
+      if (!list.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:44px;border:1px dashed var(--border);border-radius:16px;color:var(--muted);">Bu kategoriyada mos mahsulot topilmadi.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((p) => {
+        const hasDisc = p.old_price && p.old_price > p.price;
+        const pct = hasDisc ? Math.round(((p.old_price - p.price) / p.old_price) * 100) : 0;
+        return `
+          <article class="card">
+            <div class="card-img-wrap" onclick="openProductModal(${p.id})">
+              ${hasDisc ? `<span class="badge-discount">-${pct}%</span>` : ""}
+              <img src="${p.image}" alt="${p.name}" loading="lazy" />
+            </div>
+            <div class="card-body">
+              <div class="card-meta">
+                <span class="rating">★ ${p.rating.toFixed(1)}</span>
+                <span>Ombor: ${p.stock} dona</span>
+              </div>
+              <h3 class="card-title" onclick="openProductModal(${p.id})">${p.name}</h3>
+              <p class="card-desc">${p.description}</p>
+              <div class="card-bottom">
+                <div>
+                  <div class="price-now">${formatUZS(p.price)}</div>
+                  ${hasDisc ? `<div class="price-old">${formatUZS(p.old_price)}</div>` : ""}
+                </div>
+                <button type="button" class="btn-add" onclick="addToCart(${p.id})">+ Savatcha</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function setOnlyDiscount(val) {
+      filterState.onlyDiscount = val;
+      document.getElementById("chipAll").classList.toggle("active", !val);
+      document.getElementById("chipDisc").classList.toggle("active", val);
+      renderProducts();
+    }
+
+    function resetLocalFilters() {
+      filterState = { search: "", minPrice: null, maxPrice: null, sort: "default", onlyDiscount: false };
+      document.getElementById("searchInput").value = "";
+      document.getElementById("minPrice").value = "";
+      document.getElementById("maxPrice").value = "";
+      document.getElementById("sortSelect").value = "default";
+      document.getElementById("chipAll").classList.add("active");
+      document.getElementById("chipDisc").classList.remove("active");
+      renderProducts();
+    }
+
+    function addToCart(id) {
+      const prod = products.find((p) => p.id === id);
+      if (!prod) return;
+      const found = cart.find((c) => c.id === id);
+      if (found) {
+        if (found.qty < prod.stock) found.qty += 1;
+        else return showToast("Ombordagi maksimal miqdorga yetdingiz");
+      } else {
+        cart.push({ id: prod.id, name: prod.name, price: prod.price, image: prod.image, qty: 1 });
+      }
+      saveCart();
+      showToast(`"${prod.name}" savatchaga qo'shildi`);
+    }
+
+    function changeQty(id, delta) {
+      const idx = cart.findIndex((c) => c.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      saveCart();
+      renderCartModal();
+    }
+
+    function removeCartItem(id) {
+      cart = cart.filter((c) => c.id !== id);
+      saveCart();
+      renderCartModal();
+    }
+
+    function clearCart() {
+      cart = [];
+      saveCart();
+      renderCartModal();
+    }
+
+    function saveCart() {
+      localStorage.setItem("online_dokon_cart_v3", JSON.stringify(cart));
+      renderHeaderInfo();
+    }
+
+    function openCartModal() {
+      document.getElementById("modalBox").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap;">
+          <h3 style="font-size:18px;font-weight:900;">Savatchadagi mahsulotlar</h3>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="chip-btn" onclick="clearCart()">Savatchani tozalash</button>
+            <button type="button" class="action-btn" style="padding:5px 10px;" onclick="closeModal()">✕</button>
+          </div>
+        </div>
+        <div id="cartList"></div>
+        <form id="checkoutForm" onsubmit="submitOrder(event)" style="margin-top:18px;padding-top:18px;border-top:2px dashed var(--border);">
+          <h3 style="font-size:17px;font-weight:900;margin-bottom:12px;">Buyurtmani rasmiylashtirish</h3>
+          <div class="field-group">
+            <label class="field-label">Ism va familiya *</label>
+            <input type="text" id="custFullname" class="field-input" placeholder="Masalan: Begdulla Abibullayev" required oninput="orderDraft.fullname=this.value" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Telefon raqami *</label>
+            <input type="tel" id="custPhone" class="field-input" placeholder="+998 90 123 45 67" required oninput="orderDraft.phone=this.value" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Yetkazib berish manzili *</label>
+            <textarea id="custAddress" rows="2" class="field-input" placeholder="Viloyat, shahar/tuman, ko'cha va uy raqami" required oninput="orderDraft.address=this.value"></textarea>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px;">
+            <span>Mahsulotlar soni:</span>
+            <span id="sumQty">0 ta</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:900;margin-bottom:14px;">
+            <span>Umumiy narx:</span>
+            <span id="sumTotal" style="color:var(--blue);">0 so'm</span>
+          </div>
+          <button type="submit" class="btn-add" style="width:100%;padding:13px;font-size:14px;">Buyurtmani tasdiqlash</button>
+        </form>
+      `;
+      document.getElementById("custFullname").value = orderDraft.fullname;
+      document.getElementById("custPhone").value = orderDraft.phone;
+      document.getElementById("custAddress").value = orderDraft.address;
+      renderCartModal();
+      document.getElementById("modalBg").classList.add("open");
+    }
+
+    function renderCartModal() {
+      const box = document.getElementById("cartList");
+      if (!box) return;
+      document.getElementById("sumQty").textContent = `${cart.reduce((s, i) => s + i.qty, 0)} ta`;
+      document.getElementById("sumTotal").textContent = formatUZS(cart.reduce((s, i) => s + i.price * i.qty, 0));
+
+      if (!cart.length) {
+        box.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);">Savatchangiz hozircha bo'sh. Mahsulot tanlang.</div>`;
+        return;
+      }
+
+      box.innerHTML = cart.map((item) => `
+        <div class="cart-row">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img src="${item.image}" class="cart-thumb" />
+            <div>
+              <div style="font-weight:800;font-size:14px;">${item.name}</div>
+              <div style="font-size:12px;color:var(--muted);">${formatUZS(item.price)}</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="qty-ctrl">
+              <button type="button" class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+              <span style="font-weight:800;min-width:18px;text-align:center;">${item.qty}</span>
+              <button type="button" class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+            </div>
+            <div style="font-weight:800;font-size:13px;">${formatUZS(item.price * item.qty)}</div>
+            <button type="button" style="background:none;border:none;color:var(--danger);font-weight:800;cursor:pointer;" onclick="removeCartItem(${item.id})">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function submitOrder(e) {
+      e.preventDefault();
+      if (!cart.length) return showToast("Avval savatchaga mahsulot qo'shing");
+
+      const payload = {
+        customer_name: document.getElementById("custFullname").value.trim(),
+        phone: document.getElementById("custPhone").value.trim(),
+        address: document.getElementById("custAddress").value.trim(),
+        total_price: cart.reduce((s, i) => s + i.price * i.qty, 0),
+        items: [...cart]
+      };
+
+      let orderCode = "ORD-" + Math.floor(100000 + Math.random() * 900000);
+      try {
+        const res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.order_id) orderCode = "#" + data.order_id;
+        }
+      } catch (_) {}
+
+      cart = [];
+      orderDraft = { fullname: "", phone: "", address: "" };
+      saveCart();
+      renderCartModal();
+      document.getElementById("checkoutForm").reset();
+      showToast(`Buyurtma qabul qilindi (${orderCode})`);
+    }
+
+    function openProductModal(id) {
+      const p = products.find((x) => x.id === id);
+      if (!p) return;
+      document.getElementById("modalBox").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <span style="font-size:12px;font-weight:800;color:var(--blue);">${p.cat}</span>
+          <button type="button" class="action-btn" style="padding:5px 10px;" onclick="closeModal()">✕</button>
+        </div>
+        <img src="${p.image}" alt="${p.name}" style="width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin-bottom:14px;" />
+        <h2 style="font-size:21px;font-weight:900;margin-bottom:6px;">${p.name}</h2>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">Reyting: ★ ${p.rating.toFixed(1)} • Omborda: ${p.stock} dona</div>
+        <p style="font-size:14px;color:var(--ink-secondary);line-height:1.6;margin-bottom:16px;">${p.description}</p>
+        <div style="font-size:20px;font-weight:900;margin-bottom:12px;">${formatUZS(p.price)}</div>
+        <button type="button" class="btn-add" style="width:100%;padding:12px;font-size:14px;" onclick="addToCart(${p.id}); closeModal();">Savatchaga qo'shish</button>
+      `;
+      document.getElementById("modalBg").classList.add("open");
+    }
+
+    function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("online_dokon_theme", document.body.classList.contains("dark") ? "dark" : "light");
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    if (localStorage.getItem("online_dokon_theme") === "dark") document.body.classList.add("dark");
+
+    document.getElementById("searchInput").addEventListener("input", (e) => { filterState.search = e.target.value; renderProducts(); });
+    document.getElementById("minPrice").addEventListener("input", (e) => { filterState.minPrice = e.target.value ? Number(e.target.value) : null; renderProducts(); });
+    document.getElementById("maxPrice").addEventListener("input", (e) => { filterState.maxPrice = e.target.value ? Number(e.target.value) : null; renderProducts(); });
+    document.getElementById("sortSelect").addEventListener("change", (e) => { filterState.sort = e.target.value; renderProducts(); });
+
+    renderNav();
+    renderHeaderInfo();
+    loadProducts();
+  </script>
+</body>
+</html>

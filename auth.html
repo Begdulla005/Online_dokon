@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kirish va Ro'yxatdan o'tish — ONLINE DOKON</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --ink: #090d16;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: rgba(37, 99, 235, 0.1);
+      --danger: #dc2626;
+      --success: #059669;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --shadow-md: 0 12px 30px rgba(9, 13, 22, 0.08);
+      --shadow-lg: 0 24px 50px rgba(9, 13, 22, 0.14);
+    }
+
+    body.dark {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --ink: #f8fafc;
+      --ink-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --border: #1f2937;
+      --blue: #3b82f6;
+      --blue-dark: #2563eb;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 24px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    button, input { font-family: inherit; }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--ink) 0%, var(--blue) 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-accent { color: var(--blue); }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .main-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 18px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+      animation: fadeUp 0.28s ease;
+    }
+
+    .auth-head {
+      margin-bottom: 20px;
+    }
+
+    .auth-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .auth-title {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .auth-sub {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 10px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .form-pane { display: none; }
+    .form-pane.active { display: block; }
+
+    .field { margin-bottom: 15px; }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--ink-secondary);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 12px 42px 12px 14px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+      transition: 0.2s ease;
+    }
+
+    .field input:focus {
+      background: var(--surface);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px var(--blue-soft);
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .toggle-pass:hover { color: var(--blue); }
+
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+      margin-top: 4px;
+    }
+
+    .btn-submit:hover {
+      background: var(--blue-dark);
+      transform: translateY(-1px);
+    }
+
+    .msg-box {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .msg-box.show { display: block; }
+    .msg-box.err {
+      background: rgba(220, 38, 38, 0.1);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+    }
+    .msg-box.ok {
+      background: rgba(5, 150, 105, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(5, 150, 105, 0.28);
+    }
+
+    .active-user-card {
+      background: var(--bg);
+      border: 1.5px solid var(--blue);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+      display: none;
+    }
+
+    .active-user-card.show { display: block; }
+
+    .active-user-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      .auth-card { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </span>
+        <span>ONLINE <span class="logo-accent">DOKON</span></span>
+      </a>
+
+      <div class="top-actions">
+        <button type="button" class="btn-ghost" onclick="toggleTheme()" title="Mavzu">🌙 / ☀️</button>
+        <a href="index.html" class="btn-ghost">← Do'konga qaytish</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <div class="auth-card">
+      <div class="active-user-card" id="activeUserCard">
+        <div style="font-size:12px;font-weight:800;color:var(--blue);text-transform:uppercase;">Siz tizimga kirgansiz</div>
+        <div style="font-size:17px;font-weight:900;margin-top:4px;" id="activeUserName">Foydalanuvchi</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px;" id="activeUserContact"></div>
+        <div class="active-user-actions">
+          <a href="index.html" class="btn-ghost" style="background:var(--blue);color:#fff;border-color:var(--blue);">Xaridni boshlash</a>
+          <button type="button" class="btn-ghost" onclick="logoutUser()">Chiqish</button>
+        </div>
+      </div>
+
+      <div class="auth-head">
+        <span class="auth-badge">Mijoz kabineti</span>
+        <h1 class="auth-title" id="authHeading">Akkountga kirish</h1>
+        <p class="auth-sub" id="authSub">Buyurtmalarni tez rasmiylashtirish uchun akkountingizga kiring yoki yangi akkount oching.</p>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabLogin" onclick="switchTab('login')">Kirish</button>
+        <button type="button" class="tab-btn" id="tabRegister" onclick="switchTab('register')">Akkount ochish</button>
+      </div>
+
+      <!-- KIRISH FORMASI -->
+      <form class="form-pane active" id="loginForm" onsubmit="handleLogin(event)">
+        <div class="field">
+          <label for="loginContact">Telefon raqami yoki Email *</label>
+          <input type="text" id="loginContact" placeholder="+998 90 123 45 67 yoki name@mail.com" required />
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">Parol *</label>
+          <div class="input-wrap">
+            <input type="password" id="loginPassword" placeholder="Parolingizni kiriting" required />
+            <button type="button" class="toggle-pass" onclick="togglePass('loginPassword', this)">Ko'rish</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">Kirish</button>
+      </form>
+
+      <!-- RO'YXATDAN O'TISH FORMASI -->
+      <form class="form-pane" id="registerForm" onsubmit="handleRegister(event)">
+        <div class="field">
+          <label for="regName">Ism va familiya *</label>
+          <input type="text" id="regName" placeholder="Masalan: Begdulla Abibullayev" required />
+        </div>
+
+        <div class="field">
+          <label for="regContact">Telefon raqami yoki Email *</label>
+          <input type="text" id="regContact" placeholder="+998 90 123 45 67 yoki name@mail.com" required />
+        </div>
+
+        <div class="field">
+          <label for="regPassword">Yangi parol (kamida 6 belgi) *</label>
+          <div class="input-wrap">
+            <input type="password" id="regPassword" placeholder="Kamida 6 ta belgi" minlength="6" required />
+            <button type="button" class="toggle-pass" onclick="togglePass('regPassword', this)">Ko'rish</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">Akkount yaratish</button>
+      </form>
+
+      <div class="msg-box" id="msgBox"></div>
+    </div>
+  </main>
+
+  <script>
+    const USERS_KEY = "online_dokon_users_v1";
+    const SESSION_KEY = "online_dokon_current_user_v1";
+
+    if (localStorage.getItem("online_dokon_theme") === "dark") {
+      document.body.classList.add("dark");
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("online_dokon_theme", document.body.classList.contains("dark") ? "dark" : "light");
+    }
+
+    function togglePass(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      const isPass = inp.type === "password";
+      inp.type = isPass ? "text" : "password";
+      btn.textContent = isPass ? "Yashirish" : "Ko'rish";
+    }
+
+    function showMsg(text, type = "err") {
+      const box = document.getElementById("msgBox");
+      box.textContent = text;
+      box.className = `msg-box show ${type}`;
+    }
+
+    function clearMsg() {
+      const box = document.getElementById("msgBox");
+      box.className = "msg-box";
+      box.textContent = "";
+    }
+
+    function switchTab(mode) {
+      clearMsg();
+      const isLogin = mode === "login";
+      document.getElementById("tabLogin").classList.toggle("active", isLogin);
+      document.getElementById("tabRegister").classList.toggle("active", !isLogin);
+      document.getElementById("loginForm").classList.toggle("active", isLogin);
+      document.getElementById("registerForm").classList.toggle("active", !isLogin);
+
+      document.getElementById("authHeading").textContent = isLogin ? "Akkountga kirish" : "Yangi akkount ochish";
+      document.getElementById("authSub").textContent = isLogin
+        ? "Buyurtmalarni tez rasmiylashtirish uchun akkountingizga kiring."
+        : "Bir necha soniyada akkount oching va xaridni boshlang.";
+    }
+
+    function getUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveUsers(list) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(list));
+    }
+
+    function setSession(user) {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+      renderActiveUser();
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(SESSION_KEY);
+      renderActiveUser();
+      showMsg("Akkountdan chiqildi.", "ok");
+    }
+
+    function renderActiveUser() {
+      const card = document.getElementById("activeUserCard");
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) {
+        card.classList.remove("show");
+        return;
+      }
+      try {
+        const u = JSON.parse(raw);
+        if (u && (u.name || u.contact)) {
+          document.getElementById("activeUserName").textContent = u.name || "Foydalanuvchi";
+          document.getElementById("activeUserContact").textContent = u.contact || "";
+          card.classList.add("show");
+        }
+      } catch (_) {
+        card.classList.remove("show");
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      clearMsg();
+
+      const name = document.getElementById("regName").value.trim();
+      const contact = document.getElementById("regContact").value.trim().toLowerCase();
+      const password = document.getElementById("regPassword").value;
+
+      if (name.length < 2) return showMsg("Ism va familiyani to'liq kiriting.");
+      if (contact.length < 5) return showMsg("Telefon raqami yoki emailni to'g'ri kiriting.");
+      if (password.length < 6) return showMsg("Parol kamida 6 ta belgidan iborat bo'lsin.");
+
+      // Agar backendda /api/register tayyor bo'lsa, avval unga yuborib ko'ramiz
+      try {
+        const res = await fetch("/api/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, contact, password })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const user = data.user || { name, contact };
+          setSession(user);
+          showMsg("Akkount muvaffaqiyatli yaratildi! Yo'naltirilmoqda...", "ok");
+          setTimeout(() => { window.location.href = "index.html"; }, 900);
+          return;
+        }
+      } catch (_) {}
+
+      const users = getUsers();
+      if (users.some((u) => u.contact === contact)) {
+        return showMsg("Bu telefon yoki email bilan akkount allaqachon mavjud. Kirish bo'limidan kiring.");
+      }
+
+      const newUser = { id: Date.now(), name, contact, password };
+      users.push(newUser);
+      saveUsers(users);
+      setSession({ id: newUser.id, name: newUser.name, contact: newUser.contact });
+
+      showMsg("Akkount muvaffaqiyatli ochildi! Do'konga o'tilmoqda...", "ok");
+      setTimeout(() => { window.location.href = "index.html"; }, 900);
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      clearMsg();
+
+      const contact = document.getElementById("loginContact").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+
+      // Agar backendda /api/login tayyor bo'lsa, avval unga yuborib ko'ramiz
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contact, password })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const user = data.user || { name: contact, contact };
+          setSession(user);
+          showMsg("Tizimga muvaffaqiyatli kirdingiz!", "ok");
+          setTimeout(() => { window.location.href = "index.html"; }, 900);
+          return;
+        }
+      } catch (_) {}
+
+      const users = getUsers();
+      const found = users.find((u) => u.contact === contact && u.password === password);
+      if (!found) {
+        return showMsg("Telefon/email yoki parol noto'g'ri. Yangi bo'lsangiz «Akkount ochish» ga o'ting.");
+      }
+
+      setSession({ id: found.id, name: found.name, contact: found.contact });
+      showMsg(`Xush kelibsiz, ${found.name}!`, "ok");
+      setTimeout(() => { window.location.href = "index.html"; }, 900);
+    }
+
+    renderActiveUser();
+  </script>
+</body>
+</html>
