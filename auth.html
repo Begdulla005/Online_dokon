@@ -406,7 +406,6 @@
   </main>
 
   <script>
-    const USERS_KEY = "online_dokon_users_v1";
     const SESSION_KEY = "online_dokon_current_user_v1";
 
     if (localStorage.getItem("online_dokon_theme") === "dark") {
@@ -451,24 +450,15 @@
         : "Bir necha soniyada akkount oching va xaridni boshlang.";
     }
 
-    function getUsers() {
-      try {
-        return JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function saveUsers(list) {
-      localStorage.setItem(USERS_KEY, JSON.stringify(list));
-    }
-
     function setSession(user) {
       localStorage.setItem(SESSION_KEY, JSON.stringify(user));
       renderActiveUser();
     }
 
-    function logoutUser() {
+    async function logoutUser() {
+      try {
+        await fetch("/api/logout", { method: "POST" });
+      } catch (_) {}
       localStorage.removeItem(SESSION_KEY);
       renderActiveUser();
       showMsg("Akkountdan chiqildi.", "ok");
@@ -493,6 +483,23 @@
       }
     }
 
+    async function syncSession() {
+      try {
+        const response = await fetch("/api/session");
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Sessiyani tekshirib bo'lmadi.");
+        if (data.user) {
+          setSession(data.user);
+        } else {
+          localStorage.removeItem(SESSION_KEY);
+          renderActiveUser();
+        }
+      } catch (_) {
+        localStorage.removeItem(SESSION_KEY);
+        renderActiveUser();
+      }
+    }
+
     async function handleRegister(e) {
       e.preventDefault();
       clearMsg();
@@ -505,35 +512,26 @@
       if (contact.length < 5) return showMsg("Telefon raqami yoki emailni to'g'ri kiriting.");
       if (password.length < 6) return showMsg("Parol kamida 6 ta belgidan iborat bo'lsin.");
 
-      // Agar backendda /api/register tayyor bo'lsa, avval unga yuborib ko'ramiz
+      let response = null;
       try {
-        const res = await fetch("/api/register", {
+        response = await fetch("/api/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name, contact, password })
         });
-        if (res.ok) {
-          const data = await res.json();
-          const user = data.user || { name, contact };
-          setSession(user);
-          showMsg("Akkount muvaffaqiyatli yaratildi! Yo'naltirilmoqda...", "ok");
-          setTimeout(() => { window.location.href = "index.html"; }, 900);
-          return;
-        }
       } catch (_) {}
 
-      const users = getUsers();
-      if (users.some((u) => u.contact === contact)) {
-        return showMsg("Bu telefon yoki email bilan akkount allaqachon mavjud. Kirish bo'limidan kiring.");
+      if (response) {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) return showMsg(data.error || "Akkount yaratib bo'lmadi.");
+        const user = data.user || { name, contact };
+        setSession(user);
+        showMsg("Akkount muvaffaqiyatli yaratildi! Yo'naltirilmoqda...", "ok");
+        setTimeout(() => { window.location.href = "index.html"; }, 900);
+        return;
       }
 
-      const newUser = { id: Date.now(), name, contact, password };
-      users.push(newUser);
-      saveUsers(users);
-      setSession({ id: newUser.id, name: newUser.name, contact: newUser.contact });
-
-      showMsg("Akkount muvaffaqiyatli ochildi! Do'konga o'tilmoqda...", "ok");
-      setTimeout(() => { window.location.href = "index.html"; }, 900);
+      showMsg("Serverga ulanib bo'lmadi. Akkount ma'lumotlari bazaga saqlanmadi.");
     }
 
     async function handleLogin(e) {
@@ -543,35 +541,29 @@
       const contact = document.getElementById("loginContact").value.trim().toLowerCase();
       const password = document.getElementById("loginPassword").value;
 
-      // Agar backendda /api/login tayyor bo'lsa, avval unga yuborib ko'ramiz
+      let response = null;
       try {
-        const res = await fetch("/api/login", {
+        response = await fetch("/api/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ contact, password })
         });
-        if (res.ok) {
-          const data = await res.json();
-          const user = data.user || { name: contact, contact };
-          setSession(user);
-          showMsg("Tizimga muvaffaqiyatli kirdingiz!", "ok");
-          setTimeout(() => { window.location.href = "index.html"; }, 900);
-          return;
-        }
       } catch (_) {}
 
-      const users = getUsers();
-      const found = users.find((u) => u.contact === contact && u.password === password);
-      if (!found) {
-        return showMsg("Telefon/email yoki parol noto'g'ri. Yangi bo'lsangiz «Akkount ochish» ga o'ting.");
+      if (response) {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) return showMsg(data.error || "Tizimga kirib bo'lmadi.");
+        const user = data.user || { name: contact, contact };
+        setSession(user);
+        showMsg("Tizimga muvaffaqiyatli kirdingiz!", "ok");
+        setTimeout(() => { window.location.href = "index.html"; }, 900);
+        return;
       }
 
-      setSession({ id: found.id, name: found.name, contact: found.contact });
-      showMsg(`Xush kelibsiz, ${found.name}!`, "ok");
-      setTimeout(() => { window.location.href = "index.html"; }, 900);
+      showMsg("Serverga ulanib bo'lmadi. Tizimga kirish uchun sayt server orqali ochiq bo'lishi kerak.");
     }
 
-    renderActiveUser();
+    syncSession();
   </script>
 </body>
 </html>

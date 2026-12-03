@@ -238,6 +238,33 @@
       margin-top: 3px;
     }
 
+    .records-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .record-list {
+      display: grid;
+      gap: 10px;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+
+    .record-row {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .record-title { font-weight: 800; }
+    .record-meta { color: var(--muted); font-size: 12px; }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -288,7 +315,6 @@
               <option value="Telefonlar">Telefonlar</option>
               <option value="Kompyuterlar">Kompyuterlar</option>
               <option value="Kiyim-kechak">Kiyim-kechak</option>
-              <option value="Uy-ro'zg'or">Uy-ro'zg'or</option>
               <option value="Uy-ro'zg'or buyumlari">Uy-ro'zg'or buyumlari</option>
               <option value="Aksessuarlar">Aksessuarlar</option>
               <option value="Boshqa mahsulotlar">Boshqa mahsulotlar</option>
@@ -341,17 +367,25 @@
         <div class="prod-list" id="adminProductsList"></div>
       </section>
     </div>
+
+    <div class="records-grid">
+      <section class="panel">
+        <h2 class="panel-title">Buyurtmalar tarixi</h2>
+        <div class="record-list" id="adminOrdersList"></div>
+      </section>
+      <section class="panel">
+        <h2 class="panel-title">Foydalanuvchi akkauntlari</h2>
+        <div class="record-list" id="adminUsersList"></div>
+      </section>
+      <section class="panel">
+        <h2 class="panel-title">Oxirgi kirishlar</h2>
+        <div class="record-list" id="adminLoginsList"></div>
+      </section>
+    </div>
   </main>
 
   <script>
-    const SAMPLE_PRODUCTS = [
-      { id: 2, name: "Keramika choynak", cat: "Uy-ro'zg'or", price: 129000, old_price: 160000, emoji: "🫖", stock: 10, image: "", description: "Sifatli keramika choynak." },
-      { id: 3, name: "Termos", cat: "Uy-ro'zg'or", price: 219000, old_price: null, emoji: "🫙", stock: 10, image: "", description: "Issiqlikni uzoq saqlovchi termos." },
-      { id: 4, name: "Quloqchin", cat: "Elektronika", price: 149000, old_price: null, emoji: "🎧", stock: 10, image: "", description: "Simsiz quloqchin." },
-      { id: 5, name: "Smart soat", cat: "Elektronika", price: 489000, old_price: 550000, emoji: "⌚", stock: 10, image: "", description: "Zamonaviy aqlli soat." }
-    ];
-
-    let items = [...SAMPLE_PRODUCTS];
+    let items = [];
 
     if (localStorage.getItem("online_dokon_theme") === "dark") {
       document.body.classList.add("dark");
@@ -378,13 +412,23 @@
       return trimmed;
     }
 
+    function escapeHTML(value) {
+      return String(value || "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
     function renderIconCell(product) {
       const imgUrl = cleanImage(product.image);
-      const safeName = String(product.name || "Mahsulot").replace(/"/g, "&quot;");
+      const safeName = escapeHTML(product.name || "Mahsulot");
       if (imgUrl) {
-        return `<div class="prod-icon-box"><img src="${imgUrl}" alt="${safeName}" onerror="this.parentElement.textContent='${cleanEmoji(product.emoji)}'" /></div>`;
+        return `<div class="prod-icon-box"><img src="${escapeHTML(imgUrl)}" alt="${safeName}" onerror="this.parentElement.textContent='📦'" /></div>`;
       }
-      return `<div class="prod-icon-box">${cleanEmoji(product.emoji)}</div>`;
+      return `<div class="prod-icon-box">${escapeHTML(cleanEmoji(product.emoji))}</div>`;
     }
 
     function renderAdminList() {
@@ -397,8 +441,8 @@
       }
 
       container.innerHTML = items.map((p) => {
-        const name = p.name || "Nomsiz mahsulot";
-        const cat = p.cat || "Boshqa mahsulotlar";
+        const name = escapeHTML(p.name || "Nomsiz mahsulot");
+        const cat = escapeHTML(p.cat || "Boshqa mahsulotlar");
         const priceText = formatUZS(p.price);
         const stockText = p.stock !== undefined && p.stock !== null ? ` • Omborda: ${p.stock} dona` : "";
         return `
@@ -416,27 +460,109 @@
       }).join("");
     }
 
+    function formatDate(value) {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? "Sana ko'rsatilmagan" : date.toLocaleString("uz-UZ");
+    }
+
+    function renderRecords(records) {
+      const orderList = document.getElementById("adminOrdersList");
+      const userList = document.getElementById("adminUsersList");
+      const loginList = document.getElementById("adminLoginsList");
+
+      orderList.innerHTML = records.orders.length
+        ? records.orders.map((order) => {
+          const products = (order.items || []).map((item) =>
+            `${escapeHTML(item.product_name || "Mahsulot")} × ${Number(item.qty) || 0}`
+          ).join(", ");
+          const account = order.account_name
+            ? `Akkount: ${escapeHTML(order.account_name)} · ${escapeHTML(order.account_contact)}`
+            : "Mehmon buyurtmasi";
+          return `
+            <div class="record-row">
+              <div class="record-title">#${Number(order.id)} · ${escapeHTML(order.customer_name)}</div>
+              <div>${account}</div>
+              <div>${escapeHTML(order.phone)} · ${formatUZS(order.total_price)}</div>
+              <div>${escapeHTML(order.address)}</div>
+              <div>${products || "Mahsulotlar ko'rsatilmagan"}</div>
+              <div class="record-meta">${formatDate(order.created_at)} · ${escapeHTML(order.status || "new")}</div>
+            </div>
+          `;
+        }).join("")
+        : `<div class="record-row">Hozircha buyurtmalar yo'q.</div>`;
+
+      userList.innerHTML = records.users.length
+        ? records.users.map((user) => `
+          <div class="record-row">
+            <div class="record-title">${escapeHTML(user.name)}</div>
+            <div>${escapeHTML(user.contact)}</div>
+            <div class="record-meta">${escapeHTML(user.role)} · Ro'yxatdan o'tgan: ${formatDate(user.created_at)}</div>
+          </div>
+        `).join("")
+        : `<div class="record-row">Hozircha akkauntlar yo'q.</div>`;
+
+      loginList.innerHTML = records.logins.length
+        ? records.logins.map((login) => `
+          <div class="record-row">
+            <div class="record-title">${escapeHTML(login.name)}</div>
+            <div>${escapeHTML(login.contact)}</div>
+            <div class="record-meta">${formatDate(login.logged_in_at)}</div>
+          </div>
+        `).join("")
+        : `<div class="record-row">Hozircha kirishlar qayd etilmagan.</div>`;
+    }
+
+    async function loadAdminRecords() {
+      const res = await fetch("/api/admin/records");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Saqlangan ma'lumotlarni yuklab bo'lmadi.");
+      renderRecords({
+        orders: Array.isArray(data.orders) ? data.orders : [],
+        users: Array.isArray(data.users) ? data.users : [],
+        logins: Array.isArray(data.logins) ? data.logins : []
+      });
+    }
+
     async function loadFromBackend() {
       try {
-        const res = await fetch("/api/products");
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            items = data.map((row) => ({
-              id: row.id,
-              name: row.name,
-              cat: row.cat,
-              price: Number(row.price || 0),
-              old_price: row.old_price ? Number(row.old_price) : null,
-              emoji: cleanEmoji(row.emoji),
-              stock: row.stock !== undefined ? Number(row.stock) : 10,
-              image: cleanImage(row.image),
-              description: row.description || ""
-            }));
-          }
+        const sessionResponse = await fetch("/api/session");
+        const sessionData = await sessionResponse.json();
+        if (!sessionResponse.ok) throw new Error(sessionData.error || "Admin huquqini tekshirib bo'lmadi.");
+        if (!sessionData.user) {
+          window.location.href = "auth.html";
+          return;
         }
-      } catch (_) {}
+        if (sessionData.user.role !== "admin") {
+          showToast("Admin paneli faqat administrator uchun.");
+          window.location.href = "index.html";
+          return;
+        }
+
+        const res = await fetch("/api/products");
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Mahsulotlarni yuklab bo'lmadi.");
+        if (!Array.isArray(data)) throw new Error("Mahsulotlar ro'yxati noto'g'ri formatda.");
+        items = data.map((row) => ({
+          id: row.id,
+          name: row.name,
+          cat: row.cat,
+          price: Number(row.price || 0),
+          old_price: row.old_price ? Number(row.old_price) : null,
+          emoji: cleanEmoji(row.emoji),
+          stock: row.stock !== undefined ? Number(row.stock) : 10,
+          image: cleanImage(row.image),
+          description: row.description || ""
+        }));
+      } catch (error) {
+        showToast(error.message || "Server bilan bog'lanib bo'lmadi.");
+        return;
+      }
       renderAdminList();
+      try {
+        await loadAdminRecords();
+      } catch (error) {
+        showToast(error.message || "Saqlangan ma'lumotlarni yuklab bo'lmadi.");
+      }
     }
 
     async function handleAddProduct(e) {
@@ -460,41 +586,40 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-        if (res.ok) {
-          await loadFromBackend();
-          document.getElementById("addProdForm").reset();
-          document.getElementById("pStock").value = 10;
-          showToast("Mahsulot qo'shildi");
-          return;
-        }
-      } catch (_) {}
-
-      items.unshift({ ...payload, id: Date.now() });
-      renderAdminList();
-      document.getElementById("addProdForm").reset();
-      document.getElementById("pStock").value = 10;
-      showToast("Mahsulot qo'shildi");
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Mahsulot qo'shilmadi.");
+        await loadFromBackend();
+        document.getElementById("addProdForm").reset();
+        document.getElementById("pStock").value = 10;
+        showToast("Mahsulot qo'shildi");
+      } catch (error) {
+        showToast(error.message || "Server bilan bog'lanib bo'lmadi.");
+      }
     }
 
     async function deleteItem(id) {
       try {
         const res = await fetch(`/api/products/${id}`, { method: "DELETE" });
-        if (res.ok) {
-          await loadFromBackend();
-          showToast("Mahsulot o'chirildi");
-          return;
-        }
-      } catch (_) {}
-
-      items = items.filter((x) => x.id !== id);
-      renderAdminList();
-      showToast("Mahsulot o'chirildi");
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Mahsulot o'chirilmadi.");
+        await loadFromBackend();
+        showToast("Mahsulot o'chirildi");
+      } catch (error) {
+        showToast(error.message || "Server bilan bog'lanib bo'lmadi.");
+      }
     }
 
-    function resetSampleProducts() {
-      items = [...SAMPLE_PRODUCTS];
-      renderAdminList();
-      showToast("Namunaviy mahsulotlar tiklandi");
+    async function resetSampleProducts() {
+      if (!confirm("Barcha mahsulotlar o'chirilib, namunaviy mahsulotlar tiklanadi. Davom etasizmi?")) return;
+      try {
+        const res = await fetch("/api/products/reset", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Namunaviy mahsulotlarni tiklab bo'lmadi.");
+        await loadFromBackend();
+        showToast("Namunaviy mahsulotlar tiklandi");
+      } catch (error) {
+        showToast(error.message || "Server bilan bog'lanib bo'lmadi.");
+      }
     }
 
     function showToast(text) {
